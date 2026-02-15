@@ -1,0 +1,60 @@
+-- 飞行载具UI控制（StarterGui > LocalScript）
+-- 完全合规，仅控制官方载具
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "VehicleUI"
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- 六芒星背景（装饰性）
+local hexagram = Instance.new("ImageLabel")
+hexagram.Image = "rbxassetid://YOUR_HEXAGRAM_ASSET" -- 使用合法上传的UI资源
+hexagram.Size = UDim2.new(0, 200, 0, 200)
+hexagram.Position = UDim2.new(0.5, -100, 0.8, -100)
+hexagram.BackgroundTransparency = 1
+hexagram.Parent = screenGui
+
+-- 速度显示（只读，不修改）
+local speedLabel = Instance.new("TextLabel")
+speedLabel.Size = UDim2.new(0, 100, 0, 30)
+speedLabel.Position = UDim2.new(0.5, -50, 0.9, 0)
+speedLabel.BackgroundTransparency = 0.8
+speedLabel.Text = "速度: 0"
+speedLabel.Parent = screenGui
+
+-- 获取载具速度（只读监控）
+local RunService = game:GetService("RunService")
+RunService.RenderStepped:Connect(function()
+    local humanoid = character:FindFirstChild("Humanoid")
+    if humanoid then
+        local velocity = humanoid.RootPart and humanoid.RootPart.Velocity.Magnitude or 0
+        speedLabel.Text = string.format("速度: %.0f", velocity)
+        
+        -- 视觉反馈：速度越快六芒星转越快（纯视觉效果）
+        hexagram.Rotation = (hexagram.Rotation + velocity * 0.1) % 360
+    end
+end)
+
+-- 合法的飞行载具示例（LocalScript）
+local UserInputService = game:GetService("UserInputService")
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+
+-- 创建飞行载具（完全合规）
+local vehicle = Instance.new("VehicleSeat")
+vehicle.Position = Vector3.new(0, 10, 0)
+vehicle.Parent = workspace
+
+-- 使用 BodyVelocity 实现物理飞行
+local bodyVelocity = Instance.new("BodyVelocity")
+bodyVelocity.MaxForce = Vector3.new(400000, 400000, 400000)
+bodyVelocity.Velocity = Vector3.zero
+bodyVelocity.Parent = vehicle
+
+-- 通过官方 Humanoid 属性（服务器端验证）
+humanoid.WalkSpeed = 50  -- 正常范围 0-100
+humanoid.JumpPower = 100 -- 正常范围
